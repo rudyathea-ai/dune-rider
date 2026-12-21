@@ -38,6 +38,6 @@ JS
 MANIFEST=android/app/src/main/AndroidManifest.xml
 sed -i "s#</application>#    <meta-data android:name=\"com.google.android.gms.ads.APPLICATION_ID\" android:value=\"$ADMOB_APP_ID\"/>\n    </application>#" "$MANIFEST"
 grep -q "ads.APPLICATION_ID" "$MANIFEST" || { echo "Identifiant AdMob non ajouté au manifeste"; exit 1; }
-sed -i 's#<activity #<activity android:screenOrientation="sensorLandscape" #' "$MANIFEST"
+sed -i 's#<activity#<activity android:screenOrientation="sensorLandscape"#' "$MANIFEST"
 grep -q sensorLandscape "$MANIFEST" || { echo "Orientation paysage non appliquée"; exit 1; }
 echo "AdMob : appId $ADMOB_APP_ID, test=$TESTING"
