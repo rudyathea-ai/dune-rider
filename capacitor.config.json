@@ -1,0 +1,9 @@
+{
+  "appId": "com.dunerider.moto",
+  "appName": "Dune Rider",
+  "webDir": "www",
+  "backgroundColor": "#14110f",
+  "android": {
+    "adjustMarginsForEdgeToEdge": "force"
+  }
+}

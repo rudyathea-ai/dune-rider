@@ -1,0 +1,15 @@
+{
+  "name": "dune-rider",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Dune Rider, jeu de motocross 2D pour Android",
+  "dependencies": {
+    "@capacitor-community/admob": "latest",
+    "@capacitor/android": "latest",
+    "@capacitor/core": "latest"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "latest",
+    "@capacitor/cli": "latest"
+  }
+}
