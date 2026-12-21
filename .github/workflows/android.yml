@@ -1,1 +1,67 @@
+name: Compiler Android
 
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      KEYSTORE_B64: ${{ secrets.KEYSTORE_BASE64 }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Installer les dépendances
+        run: npm install
+
+      - name: Créer le projet Android
+        run: npx cap add android
+
+      - name: Générer les icônes
+        run: npx capacitor-assets generate --android
+
+      - name: Personnaliser le projet
+        run: bash scripts/patch-android.sh
+
+      - name: Synchroniser
+        run: npx cap sync android
+
+      - name: APK de test (installation directe, sans achat)
+        working-directory: android
+        run: ./gradlew assembleDebug
+
+      - name: Bundle AAB pour le Play Store
+        working-directory: android
+        run: ./gradlew bundleRelease
+
+      - name: Signer le bundle
+        if: env.KEYSTORE_B64 != ''
+        id: sign
+        uses: r0adkll/sign-android-release@v1
+        with:
+          releaseDirectory: android/app/build/outputs/bundle/release
+          signingKeyBase64: ${{ secrets.KEYSTORE_BASE64 }}
+          alias: ${{ secrets.KEY_ALIAS }}
+          keyStorePassword: ${{ secrets.KEYSTORE_PASSWORD }}
+          keyPassword: ${{ secrets.KEY_PASSWORD }}
+
+      - name: Publier l'APK de test
+        uses: actions/upload-artifact@v4
+        with:
+          name: dune-rider-apk-test
+          path: android/app/build/outputs/apk/debug/*.apk
+
+      - name: Publier le bundle signé
+        if: env.KEYSTORE_B64 != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: dune-rider-play-store-aab
+          path: ${{ steps.sign.outputs.signedReleaseFile }}
